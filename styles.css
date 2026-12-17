@@ -330,3 +330,16 @@ legend{font:600 15px var(--body);color:var(--ink);margin-bottom:8px;padding:0}
 .sa-card .areas{columns:2 160px}
 .zips{color:var(--muted);line-height:1.9;margin:0}
 @media(max-width:900px){.sa-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Commercial page */
+.roles2{grid-template-columns:repeat(2,minmax(0,1fr))}
+a.svc-link{text-decoration:none;color:inherit;display:block;transition:box-shadow .2s}
+a.svc-link:hover{box-shadow:0 14px 36px rgba(20,33,61,.12)}
+a.svc-link .more{display:inline-block;margin-top:14px;font:700 14px var(--head);color:var(--red)}
+@media(max-width:600px){.roles2{grid-template-columns:minmax(0,1fr)}}
+
+/* Header fit with 6 menu items */
+.nav a.l,.phone b{white-space:nowrap}
+.nav{gap:22px}
+@media(max-width:1260px){.nav{gap:16px}.nav a.l{font-size:15px}.phone{display:none}}
+@media(max-width:1100px){.nav a.l{display:none}.burger{display:inline-flex}.top .btn{display:none}}

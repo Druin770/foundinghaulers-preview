@@ -85,15 +85,16 @@
     });
   }
 
-  // Partner inquiry form (property managers page). PREVIEW ONLY: not connected yet
-  const pf = document.getElementById('partnerForm');
-  if (pf) {
-    pf.addEventListener('submit', e => {
+  // Partner and commercial inquiry forms. PREVIEW ONLY: not connected yet
+  [['partnerForm', 'pmsg'], ['bizForm', 'bmsg']].forEach(([fid, mid]) => {
+    const f = document.getElementById(fid);
+    if (!f) return;
+    f.addEventListener('submit', e => {
       e.preventDefault();
-      if (pf.website.value) return;
-      const m = document.getElementById('pmsg');
+      if (f.website.value) return;
+      const m = document.getElementById(mid);
       m.textContent = 'Preview only: this form is not connected yet, so nothing was sent.';
       m.classList.add('on');
     });
-  }
+  });
 }
