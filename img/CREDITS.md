@@ -18,3 +18,19 @@ and your work beat any stock photo.
 | empty-office.jpg | Empty office floor | https://www.flickr.com/photos/202656331@N07/54666880296 | endrewTS | CC0 |
 
 Never use stock photos for the "Before / After" section. Those must be your own jobs.
+
+## Photos supplied by the owner (Dec 2026)
+
+From the "Founding Haulers Before" and "After Previews" PDFs the owner provided.
+
+| File | Used for | Notes |
+|---|---|---|
+| garage-before-example.jpg | Home page garage section ("Sound familiar?") | Labeled on the site as an example photo |
+| garage-cleared-illustration.jpg | Home page garage section ("Picture it empty") | AI-generated illustration. Must always stay labeled as an illustration, never as a finished job |
+| curbside-pile.jpg | Couch and mattress removal card | Example photo |
+| garage-boxes.jpg | Garage and attic cleanouts card | Example photo |
+| shed-cleanout.jpg | Estate and move-out cleanouts card | Example photo |
+| garage-stairs-boxes.jpg | Not used yet | Spare example photo |
+
+Before launch: confirm you have the right to use these "before" photos (who took them).
+Replace them with photos from your own jobs as soon as you have them.
