@@ -52,18 +52,17 @@
     est.querySelectorAll('.est-step,.est-row').forEach(el => el.addEventListener('click', () => show(+el.dataset.i)));
   }
 
-  // Full quote form
+  // Quote form: only the service and load size come in from the link (never names or phone numbers)
   const form = document.getElementById('quote');
   if (form) {
-    // Prefill from the home page quick form (?name=&phone=&zip=&service=)
     const q = new URLSearchParams(location.search);
-    ['name', 'phone', 'zip'].forEach(k => { if (q.get(k) && form[k]) form[k].value = q.get(k); });
-    if (q.get('service')) form.service.value = q.get('service');
+    if (q.get('service')) [...form.service.options].forEach(o => { if (o.text === q.get('service')) form.service.value = o.text; });
     if (q.get('load')) form.querySelectorAll('input[name=size]').forEach(r => { if (r.value === q.get('load')) r.checked = true; });
+    if (location.search) history.replaceState(null, '', location.pathname);
 
     const photos = document.getElementById('photos');
     const thumbs = document.getElementById('thumbs');
-    photos.addEventListener('change', () => {
+    if (photos && thumbs) photos.addEventListener('change', () => {
       thumbs.textContent = '';
       [...photos.files].slice(0, 10).forEach(f => {
         if (!f.type.startsWith('image/')) return;
@@ -73,28 +72,55 @@
         thumbs.appendChild(img);
       });
     });
-
-    // PREVIEW ONLY: not connected yet (Supabase in Phase 2)
-    form.addEventListener('submit', e => {
-      e.preventDefault();
-      if (form.website.value) return;
-      const msg = document.getElementById('msg');
-      msg.textContent = 'Preview only: this form is not connected yet, so nothing was sent.';
-      msg.classList.add('on');
-      msg.scrollIntoView({ block: 'center' });
-    });
   }
 
-  // Partner and commercial inquiry forms. PREVIEW ONLY: not connected yet
-  [['partnerForm', 'pmsg'], ['bizForm', 'bmsg']].forEach(([fid, mid]) => {
-    const f = document.getElementById(fid);
-    if (!f) return;
-    f.addEventListener('submit', e => {
+  // Sending. With data-endpoint set, the form is posted there (a form service that
+  // emails the business). Without one, the customer's text app opens with the
+  // request filled in, addressed to the owner, so they can attach photos and send.
+  const labelFor = (f, el) => {
+    const fs = el.closest('fieldset');
+    const t = fs ? fs.querySelector('legend').textContent
+      : ((f.querySelector('label[for="' + el.id + '"]') || {}).textContent || el.name);
+    return t.replace(/\s*\(.*?\)\s*/g, '').replace(/\?$/, '').trim();
+  };
+  const smsBody = f => {
+    const lines = [f.dataset.title + ' (from the website)'];
+    const seen = new Set();
+    [...f.elements].forEach(el => {
+      if (!el.name || el.name === 'website' || el.type === 'file' || seen.has(el.name)) return;
+      seen.add(el.name);
+      const v = new FormData(f).getAll(el.name).filter(x => typeof x === 'string' && x.trim() && x !== 'Choose one').join(', ');
+      if (v) lines.push(labelFor(f, el) + ': ' + v.trim());
+    });
+    if (f.id === 'quote') lines.push('', 'Photos attached:');
+    return lines.join('\n');
+  };
+  document.querySelectorAll('form[data-title]').forEach(f => {
+    const m = f.querySelector('.msg');
+    const say = t => { m.textContent = t; m.classList.add('on'); m.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+    f.addEventListener('submit', async e => {
       e.preventDefault();
-      if (f.website.value) return;
-      const m = document.getElementById(mid);
-      m.textContent = 'Preview only: this form is not connected yet, so nothing was sent.';
-      m.classList.add('on');
+      if (f.website.value) return; // spam bot
+      if (!f.checkValidity()) { f.reportValidity(); return; }
+      const ep = f.dataset.endpoint;
+      if (ep) {
+        const btn = f.querySelector('button[type=submit]');
+        btn.disabled = true;
+        try {
+          const r = await fetch(ep, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' } });
+          if (!r.ok) throw new Error(r.status);
+          f.reset();
+          say("Got it, thank you. We'll text you back with your price, usually within a few hours during the day.");
+        } catch (err) {
+          say('Sorry, that did not go through. Please call or text ' + f.dataset.phone + '.');
+        } finally { btn.disabled = false; }
+        return;
+      }
+      if (!f.dataset.sms) { say('Please call us to get your quote.'); return; }
+      const a = document.createElement('a');
+      a.href = 'sms:' + f.dataset.sms + '?&body=' + encodeURIComponent(smsBody(f));
+      a.click();
+      say('Your text app should open with your request filled in. Attach your photos and press send. Nothing opened? Text your photos to ' + f.dataset.phone + '.');
     });
   });
 }
